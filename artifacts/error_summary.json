@@ -1,0 +1,125 @@
+{
+ "confidence": {
+  "simple_cnn": {
+   "mean_conf_correct": 0.8949859142303467,
+   "mean_conf_wrong": 0.5119589567184448,
+   "thr_0.5": {
+    "coverage": 0.9807949550926811,
+    "acc_above": 0.9956161714564052,
+    "errors_caught": 0.4827586206896552
+   },
+   "thr_0.7": {
+    "coverage": 0.9359831836422702,
+    "acc_above": 0.9990812576561862,
+    "errors_caught": 0.896551724137931
+   },
+   "thr_0.9": {
+    "coverage": 0.6613797057137397,
+    "acc_above": 0.999855533082924,
+    "errors_caught": 0.9885057471264368
+   }
+  },
+  "efficientnet_b0": {
+   "mean_conf_correct": 0.9021651744842529,
+   "mean_conf_wrong": 0.6496132016181946,
+   "thr_0.5": {
+    "coverage": 0.9981845977450793,
+    "acc_above": 0.9977026897673973,
+    "errors_caught": 0.22580645161290322
+   },
+   "thr_0.7": {
+    "coverage": 0.9935983183642271,
+    "acc_above": 0.9987498797961343,
+    "errors_caught": 0.5806451612903226
+   },
+   "thr_0.9": {
+    "coverage": 0.6579399961781005,
+    "acc_above": 0.9998547778100494,
+    "errors_caught": 0.967741935483871
+   }
+  }
+ },
+ "plantdoc": {
+  "Basit CNN": {
+   "Tam sınıf doğruluğu": 0.15254237288135594,
+   "Bitki türü doğruluğu": 0.3093220338983051,
+   "Sağlıklı/hastalıklı doğruluğu": 0.7796610169491526,
+   "Ortalama güven": 0.39795610308647156
+  },
+  "EfficientNet-B0": {
+   "Tam sınıf doğruluğu": 0.2245762711864407,
+   "Bitki türü doğruluğu": 0.4788135593220339,
+   "Sağlıklı/hastalıklı doğruluğu": 0.8389830508474576,
+   "Ortalama güven": 0.5470275282859802
+  },
+  "Referans (çoğunluk)": {
+   "Tam sınıf doğruluğu": 0.05084745762711865,
+   "Bitki türü doğruluğu": 0.2923728813559322,
+   "Sağlıklı/hastalıklı doğruluğu": 0.6186440677966102
+  },
+  "n_images": 236,
+  "n_classes": 27
+ },
+ "top_pairs": [
+  {
+   "gercek": "Corn: Gray leaf spot",
+   "tahmin": "Corn: Northern Leaf Blight",
+   "adet": 6,
+   "gercek_sinif_orani": 0.06818181818181818
+  },
+  {
+   "gercek": "Corn: Northern Leaf Blight",
+   "tahmin": "Corn: Gray leaf spot",
+   "adet": 4,
+   "gercek_sinif_orani": 0.020618556701030927
+  },
+  {
+   "gercek": "Pepper (bell): Bacterial spot",
+   "tahmin": "Orange: Citrus greening",
+   "adet": 3,
+   "gercek_sinif_orani": 0.018072289156626505
+  },
+  {
+   "gercek": "Potato: Late blight",
+   "tahmin": "Tomato: Early blight",
+   "adet": 2,
+   "gercek_sinif_orani": 0.009433962264150943
+  },
+  {
+   "gercek": "Potato: Late blight",
+   "tahmin": "Tomato: Late blight",
+   "adet": 2,
+   "gercek_sinif_orani": 0.009433962264150943
+  },
+  {
+   "gercek": "Tomato: Spider mites",
+   "tahmin": "Tomato: Target Spot",
+   "adet": 1,
+   "gercek_sinif_orani": 0.003125
+  },
+  {
+   "gercek": "Tomato: Early blight",
+   "tahmin": "Tomato: Target Spot",
+   "adet": 1,
+   "gercek_sinif_orani": 0.004651162790697674
+  },
+  {
+   "gercek": "Tomato: Late blight",
+   "tahmin": "Tomato: Bacterial spot",
+   "adet": 1,
+   "gercek_sinif_orani": 0.002688172043010753
+  },
+  {
+   "gercek": "Potato: healthy",
+   "tahmin": "Blueberry: healthy",
+   "adet": 1,
+   "gercek_sinif_orani": 0.03125
+  },
+  {
+   "gercek": "Raspberry: healthy",
+   "tahmin": "Grape: Black rot",
+   "adet": 1,
+   "gercek_sinif_orani": 0.006172839506172839
+  }
+ ]
+}

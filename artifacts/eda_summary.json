@@ -1,0 +1,28 @@
+{
+ "n_images": 54305,
+ "n_classes": 38,
+ "n_crops": 14,
+ "n_leaves": 20015,
+ "frac_images_multi_photo_leaf": 0.7820826811527484,
+ "max_photos_per_leaf": 33,
+ "split_sizes": {
+  "train": 38218,
+  "test": 10466,
+  "val": 5621
+ },
+ "largest_class": [
+  "Orange___Haunglongbing_(Citrus_greening)",
+  5507
+ ],
+ "smallest_class": [
+  "Potato___healthy",
+  152
+ ],
+ "imbalance_ratio": 36.23026315789474,
+ "healthy_frac": 0.27776447840898627,
+ "yellow_brown_hue_frac": {
+  "Sağlıklı": 0.015300825461662837,
+  "Hastalıklı": 0.20287333672496938
+ },
+ "tomato_share": 0.33440751312033884
+}

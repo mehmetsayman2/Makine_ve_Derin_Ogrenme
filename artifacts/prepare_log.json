@@ -1,0 +1,11 @@
+{
+ "leaves_split_across_official": 227,
+ "test_images_moved_to_train": 243,
+ "split_sizes": {
+  "train": 38218,
+  "test": 10466,
+  "val": 5621
+ },
+ "n_leaves": 20015,
+ "cross_split_leaves_after": 0
+}

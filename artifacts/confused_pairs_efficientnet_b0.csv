@@ -1,0 +1,11 @@
+gercek,tahmin,adet,gercek_sinif_orani
+Corn: Gray leaf spot,Corn: Northern Leaf Blight,6,0.06818181818181818
+Corn: Northern Leaf Blight,Corn: Gray leaf spot,4,0.020618556701030927
+Pepper (bell): Bacterial spot,Orange: Citrus greening,3,0.018072289156626505
+Potato: Late blight,Tomato: Early blight,2,0.009433962264150943
+Potato: Late blight,Tomato: Late blight,2,0.009433962264150943
+Tomato: Spider mites,Tomato: Target Spot,1,0.003125
+Tomato: Early blight,Tomato: Target Spot,1,0.004651162790697674
+Tomato: Late blight,Tomato: Bacterial spot,1,0.002688172043010753
+Potato: healthy,Blueberry: healthy,1,0.03125
+Raspberry: healthy,Grape: Black rot,1,0.006172839506172839

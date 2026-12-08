@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yaprak Hastalığı Tespiti – Demo</title>
+<style>
+  :root {
+    --bg: #f6f7f4; --card: #ffffff; --ink: #1d2a1f; --muted: #5d6b60; --line: #e2e6df;
+    --green: #2e7d32; --green-soft: #e8f3e8; --red: #b3261e; --amber: #9a6700; --amber-soft: #fff6dc;
+    --accent: #1f4e79;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 28px 32px 12px; max-width: 1180px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 820px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 12px 32px 40px; display: grid;
+         grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 12px; }
+  #drop { border: 2px dashed #b9c4b6; border-radius: 10px; padding: 26px 14px; text-align: center; cursor: pointer;
+          color: var(--muted); font-size: 14px; transition: background .15s, border-color .15s; }
+  #drop:hover, #drop.over { background: var(--green-soft); border-color: var(--green); color: var(--ink); }
+  #drop strong { color: var(--green); }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 14px 0 18px; }
+  .seg button { flex: 1; border: 0; background: #fff; padding: 9px 6px; font: inherit; font-size: 13px; cursor: pointer;
+                color: var(--muted); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .exlabel { font-size: 13px; font-weight: 600; margin: 14px 0 8px; display: flex; align-items: center; gap: 6px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 99px; }
+  .tag.lab { background: var(--green-soft); color: var(--green); }
+  .tag.field { background: var(--amber-soft); color: var(--amber); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; cursor: pointer;
+              border: 2px solid transparent; transition: transform .1s; }
+  .grid img:hover { transform: scale(1.04); border-color: var(--accent); }
+  #empty { color: var(--muted); font-size: 15px; padding: 60px 20px; text-align: center; }
+  #result { display: none; }
+  .imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .imgs figure { margin: 0; }
+  .imgs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+  .imgs figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .verdict { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .verdict .name { font-size: 22px; font-weight: 700; }
+  .verdict .p { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .truth { font-size: 13px; margin: 4px 0 12px; }
+  .ok { color: var(--green); font-weight: 600; } .bad { color: var(--red); font-weight: 600; }
+  .warn { background: var(--amber-soft); color: #5c4200; border-radius: 8px; padding: 10px 12px; font-size: 13px;
+          margin: 10px 0 14px; display: none; line-height: 1.45; }
+  .bars { display: grid; gap: 8px; }
+  .bar { display: grid; grid-template-columns: 230px 1fr 52px; align-items: center; gap: 10px; font-size: 13px; }
+  .bar .track { height: 10px; background: #eef1ec; border-radius: 99px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--accent); border-radius: 99px; }
+  .bar:first-child .fill { background: var(--green); }
+  .bar .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .loading { opacity: .45; pointer-events: none; }
+  .err { color: var(--red); font-size: 14px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .bar { grid-template-columns: 150px 1fr 48px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 Yaprak Görüntülerinden Bitki Hastalığı Tespiti</h1>
+  <p>Bir yaprak fotoğrafı yükleyin veya bir örneğe tıklayın. Model 38 sınıftan (14 bitki türü × sağlıklı/hastalık) en olası 5 tahmini
+     ve kararını verirken baktığı bölgeleri (Grad-CAM) gösterir. Modeller PlantVillage'ın düz arka planlı laboratuvar
+     görüntüleriyle eğitildi; tarla fotoğraflarında başarı belirgin şekilde düşer.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Görüntü</h2>
+    <div id="drop"><strong>Fotoğraf seçin</strong> veya buraya sürükleyin<br><small>JPG / PNG, tek yaprak en iyi sonucu verir</small></div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="seg" id="seg">
+      <button data-m="efficientnet_b0" class="on">EfficientNet-B0</button>
+      <button data-m="simple_cnn">Basit CNN</button>
+    </div>
+    <div class="exlabel">Laboratuvar örnekleri <span class="tag lab">PlantVillage test</span></div>
+    <div class="grid" id="ex-lab"></div>
+    <div class="exlabel">Gerçek tarla örnekleri <span class="tag field">PlantDoc</span></div>
+    <div class="grid" id="ex-field"></div>
+  </section>
+
+  <section class="card" id="panel">
+    <div id="empty">Sonuç burada görünecek →<br><small>soldan bir örnek seçin veya kendi fotoğrafınızı yükleyin</small></div>
+    <div id="result">
+      <div class="imgs">
+        <figure><img id="in-img" alt="Girdi"><figcaption>Girdi görüntüsü</figcaption></figure>
+        <figure><img id="cam-img" alt="Grad-CAM"><figcaption>Grad-CAM: kırmızı bölgeler kararı en çok etkileyen yerler</figcaption></figure>
+      </div>
+      <div class="verdict"><span class="name" id="v-name"></span><span class="p" id="v-p"></span></div>
+      <div class="truth" id="truth"></div>
+      <div class="warn" id="warn">⚠️ Model bu tahminden <b>emin değil</b> (güven %70'in altında). Gerçek bir sistemde bu fotoğraf
+        uzmana yönlendirilmeli veya yaprağın düz bir zemin önünde yeniden çekilmesi istenmelidir.</div>
+      <h2>İlk 5 tahmin</h2>
+      <div class="bars" id="bars"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+</main>
+<script>
+  let model = "efficientnet_b0", lastBlob = null, lastTruth = null, lastSrc = null;
+  const $ = id => document.getElementById(id);
+
+  document.querySelectorAll("#seg button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b));
+    model = b.dataset.m;
+    if (lastBlob) run(lastBlob, lastTruth, lastSrc);
+  });
+
+  const drop = $("drop"), file = $("file");
+  drop.onclick = () => file.click();
+  file.onchange = () => file.files[0] && run(file.files[0], null, "upload");
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over");
+                       if (e.dataTransfer.files[0]) run(e.dataTransfer.files[0], null, "upload"); };
+
+  fetch("/api/examples").then(r => r.json()).then(list => list.forEach(e => {
+    const img = document.createElement("img");
+    img.src = "/api/example/" + e.id; img.title = e.name; img.alt = e.name; img.loading = "lazy";
+    img.onclick = async () => run(await (await fetch(img.src)).blob(), e, e.src);
+    $(e.src === "lab" ? "ex-lab" : "ex-field").appendChild(img);
+  }));
+
+  async function run(blob, truth, src) {
+    lastBlob = blob; lastTruth = truth; lastSrc = src;
+    $("empty").style.display = "none"; $("result").style.display = "block";
+    $("panel").classList.add("loading");
+    $("in-img").src = URL.createObjectURL(blob);
+    try {
+      const r = await fetch("/api/predict?model=" + model, { method: "POST", body: blob });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Hata");
+      const t = d.top[0];
+      $("cam-img").src = d.gradcam;
+      $("v-name").textContent = t.name;
+      $("v-p").textContent = "%" + (t.prob * 100).toFixed(1);
+      $("warn").style.display = d.confident ? "none" : "block";
+      if (truth) {
+        const hit = truth.label === t.cls;
+        $("truth").innerHTML = `Gerçek sınıf: <b>${truth.name}</b> — ` +
+          (hit ? '<span class="ok">✓ doğru tahmin</span>' : '<span class="bad">✗ yanlış tahmin</span>') +
+          (src === "field" ? " · <i>tarla görüntüsü</i>" : " · <i>laboratuvar görüntüsü</i>");
+      } else {
+        $("truth").innerHTML = "<i>Kendi yüklediğiniz görüntü: gerçek sınıf bilinmiyor.</i>";
+      }
+      $("bars").innerHTML = d.top.map(x => `
+        <div class="bar"><span>${x.name}</span>
+          <div class="track"><div class="fill" style="width:${(x.prob * 100).toFixed(1)}%"></div></div>
+          <span class="v">%${(x.prob * 100).toFixed(1)}</span></div>`).join("");
+      $("meta").textContent = "Model: " + d.model + " · Not: label smoothing nedeniyle en yüksek güven ≈ %92 ile sınırlıdır.";
+    } catch (err) {
+      $("bars").innerHTML = `<div class="err">${err.message}</div>`;
+    } finally {
+      $("panel").classList.remove("loading");
+    }
+  }
+</script>
+</body>
+</html>

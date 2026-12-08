@@ -1,0 +1,21 @@
+{
+ "Basit CNN": {
+  "Tam sınıf doğruluğu": 0.15254237288135594,
+  "Bitki türü doğruluğu": 0.3093220338983051,
+  "Sağlıklı/hastalıklı doğruluğu": 0.7796610169491526,
+  "Ortalama güven": 0.39795610308647156
+ },
+ "EfficientNet-B0": {
+  "Tam sınıf doğruluğu": 0.2245762711864407,
+  "Bitki türü doğruluğu": 0.4788135593220339,
+  "Sağlıklı/hastalıklı doğruluğu": 0.8389830508474576,
+  "Ortalama güven": 0.5470275282859802
+ },
+ "Referans (çoğunluk)": {
+  "Tam sınıf doğruluğu": 0.05084745762711865,
+  "Bitki türü doğruluğu": 0.2923728813559322,
+  "Sağlıklı/hastalıklı doğruluğu": 0.6186440677966102
+ },
+ "n_images": 236,
+ "n_classes": 27
+}

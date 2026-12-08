@@ -1,0 +1,10 @@
+data/
+checkpoints/
+*.pt
+__pycache__/
+.ipynb_checkpoints/
+artifacts/test_preds_*.npz
+*.pdf
+.venv/
+venv/
+.claude/
