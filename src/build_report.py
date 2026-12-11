@@ -198,82 +198,87 @@ def build():
 
     # ---- 2. Problem
     doc.add_heading("1. Problem Tanımı", 1)
-    para(doc, "Bitki hastalıkları dünyada tarımsal ürün kaybının önemli nedenlerinden biridir ve erken teşhis, ilaçlama "
-              "maliyetini ve verim kaybını doğrudan azaltır. Ancak teşhis çoğunlukla uzman gözlemine dayanır ve her "
-              "üreticinin bir ziraat mühendisine hızlı erişimi yoktur. Bu projede girdi olarak tek bir yaprağın renkli "
-              "fotoğrafı alınmakta, çıktı olarak ise yaprağın ait olduğu bitki ve hastalık durumu (38 sınıftan biri; "
-              "ör. “Domates – Erken yanıklık” veya “Elma – Sağlıklı”) tahmin edilmektedir. Amaç, bir mobil uygulamada "
-              "üreticiye ön teşhis sunabilecek doğrulukta bir görüntü sınıflandırıcı geliştirmek ve bunun gerçek "
-              "tarla koşullarında ne kadar güvenilir olduğunu dürüstçe ölçmektir.", align="j")
+    para(doc, "Bitki hastalıkları her yıl ciddi ürün kaybına yol açıyor. Hastalık erken fark edilirse hem ilaçlama "
+              "masrafı hem de verim kaybı azalıyor, fakat teşhis genellikle uzman gözüne bağlı ve her üreticinin yanında "
+              "bir ziraat mühendisi bulunmuyor. Bu projede tek bir yaprağın renkli fotoğrafından, yaprağın hangi bitkiye "
+              "ait olduğunu ve hastalıklı olup olmadığını tahmin eden bir model geliştirdim. Model 38 sınıftan birini "
+              "seçiyor, örneğin “Domates – Erken yanıklık” ya da “Elma – Sağlıklı”. Hedefim, telefonla çekilen bir "
+              "fotoğrafa ön teşhis koyabilecek bir sınıflandırıcı elde etmek ve bunun gerçek tarla koşullarında ne kadar "
+              "işe yaradığını da görmekti.", align="j")
 
     # ---- 3. Veri seti
     doc.add_heading("2. Veri Seti", 1)
-    para(doc, f"Ana veri seti PlantVillage’dır (Hughes & Salathé, 2015; Mohanty vd., 2016; lisans CC BY-SA 3.0). "
-              f"{thousands(eda['n_images'])} adet 256×256 RGB yaprak görüntüsü, {eda['n_crops']} bitki türü ve "
-              f"{eda['n_classes']} sınıf içerir; görüntüler kontrollü ortamda, düz arka plan önünde tek yaprak olarak "
-              f"çekilmiştir. Hedef değişken sınıf etiketidir (bitki___hastalık). Sınıflar belirgin şekilde dengesizdir: "
-              f"en büyük sınıf ({short_name(eda['largest_class'][0])}, {thousands(eda['largest_class'][1])}) en küçük "
-              f"sınıftan ({short_name(eda['smallest_class'][0])}, {eda['smallest_class'][1]}) yaklaşık "
-              f"{eda['imbalance_ratio']:.0f} kat büyüktür; görüntülerin {pct(eda['healthy_frac'], 0)}’i sağlıklı yapraktır "
-              f"ve domates tek başına verinin {pct(eda['tomato_share'], 0)}’ünü oluşturur. Modelin laboratuvar dışındaki "
-              f"davranışını ölçmek için ayrıca PlantDoc test kümesi (Singh vd., 2020; CC BY 4.0) kullanılmıştır: "
-              f"internetten toplanmış {pdoc['n_images']} gerçek tarla görüntüsü, {pdoc['n_classes']} sınıf "
-              f"(hepsi PlantVillage sınıflarıyla eşleşiyor). Bu küme eğitimde hiç kullanılmamıştır. Bağlantılar Kaynaklar bölümündedir.", align="j")
+    para(doc, f"Ana veri seti olarak PlantVillage’ı kullandım (Hughes & Salathé, 2015; Mohanty vd., 2016; lisansı "
+              f"CC BY-SA 3.0). Veri setinde {eda['n_crops']} bitki türüne ait {thousands(eda['n_images'])} adet 256×256 "
+              f"renkli yaprak fotoğrafı ve {eda['n_classes']} sınıf var. Fotoğrafların hepsi kontrollü bir ortamda, düz "
+              f"bir zeminin önünde ve tek yaprak olarak çekilmiş. Hedef değişken, “bitki___hastalık” biçimindeki sınıf "
+              f"etiketi. Sınıflar arasında ciddi bir dengesizlik bulunuyor. En kalabalık sınıf olan "
+              f"{short_name(eda['largest_class'][0])} {thousands(eda['largest_class'][1])} görüntüye sahipken en küçük "
+              f"sınıfta ({short_name(eda['smallest_class'][0])}) sadece {eda['smallest_class'][1]} görüntü var, yani "
+              f"aradaki fark yaklaşık {eda['imbalance_ratio']:.0f} kat. Görüntülerin {pct(eda['healthy_frac'], 0)}’i "
+              f"sağlıklı yapraklardan oluşuyor, domates ise tek başına verinin {pct(eda['tomato_share'], 0)}’ünü kaplıyor. "
+              f"Modelin laboratuvar dışında nasıl davrandığını görmek için ikinci bir veri seti olarak PlantDoc’un test "
+              f"kümesini de kullandım (Singh vd., 2020; CC BY 4.0). Bu küme internetten toplanmış {pdoc['n_images']} "
+              f"gerçek ortam fotoğrafından oluşuyor ve {pdoc['n_classes']} sınıfının hepsi PlantVillage’daki bir sınıfa "
+              f"karşılık geliyor. Bu görüntüleri eğitimde hiç kullanmadım. Bağlantılar Kaynaklar bölümünde.", align="j")
 
     # ---- 4. Veri analizi ve ön işleme
     doc.add_heading("3. Veri Analizi ve Ön İşleme", 1)
     figures_side(doc, [("01_sinif_dagilimi.png", 8.4), ("03_ornek_goruntuler.png", 8.6)],
                  "Şekil 1. Sol: 38 sınıfın görüntü sayıları (yeşil: sağlıklı, kırmızı: hastalıklı). "
                  "Sağ: örnek görüntüler; üst satırda birbirine görsel olarak çok benzeyen domates hastalıkları.")
-    bullets(doc, [
-        ("Sınıf dengesizliği (Şekil 1): ", f"{eda['imbalance_ratio']:.0f} kata varan fark nedeniyle accuracy tek başına "
-         "yanıltıcı olabilir; bu yüzden ana metrik olarak her sınıfa eşit ağırlık veren macro-F1 seçilmiştir. Küçük "
-         "sınıfların (ör. patates–sağlıklı, elma–sedir pası) performansı ayrıca sınıf bazında incelenmiştir."),
-        ("Benzer sınıflar: ", "Domates erken yanıklık, hedef leke (target spot) ve septoria lekesi; hepsi koyu kahverengi, "
-         "halkalı lekeler üretir. Modelin en çok bu sınıflarda zorlanması beklenir."),
-        ("Renk bilgisi (Şekil 2 sağ): ", f"Sağlıklı yaprak pikselleri yeşilde (≈100°) yoğunlaşırken hastalıklı yapraklarda "
-         f"sarı-kahve tonlara kayma vardır (15°–70° aralığındaki piksel oranı: sağlıklı "
-         f"{pct(eda['yellow_brown_hue_frac']['Sağlıklı'])}, hastalıklı {pct(eda['yellow_brown_hue_frac']['Hastalıklı'])}). "
-         "Renk ayırt edici olduğu için gri tonlamaya çevrilmemiş, renk artırımı (color jitter) düşük tutulmuştur."),
-        ("Aynı yaprağın birden çok fotoğrafı (Şekil 2 sol): ", f"{thousands(eda['n_images'])} görüntü yalnızca "
-         f"{thousands(eda['n_leaves'])} fiziksel yaprağa aittir ve görüntülerin {pct(eda['frac_images_multi_photo_leaf'], 0)}’i "
-         "birden fazla fotoğrafı olan bir yaprağa aittir. Rastgele bölme yapılsaydı aynı yaprak hem eğitimde hem testte "
-         "bulunur ve başarı olduğundan yüksek ölçülürdü (veri sızıntısı)."),
-    ])
+    para(doc, f"Veriyi incelerken dört şey dikkatimi çekti. İlki sınıf dengesizliği (Şekil 1). Sınıflar arasında "
+              f"{eda['imbalance_ratio']:.0f} kata varan fark olduğu için accuracy tek başına yanıltıcı olabilirdi. Bu "
+              f"yüzden ana metrik olarak her sınıfa eşit ağırlık veren macro-F1’i seçtim ve patates–sağlıklı, elma–sedir "
+              f"pası gibi küçük sınıflara ayrıca baktım. İkincisi, bazı sınıfların birbirine çok benzemesi. Domateste "
+              f"erken yanıklık, hedef leke ve septoria lekesi yaprakta benzer koyu kahverengi halkalar bırakıyor, dolayısıyla "
+              f"modelin en çok bu sınıflarda zorlanacağını tahmin ettim.", align="j")
+    para(doc, f"Üçüncüsü renk. Sağlıklı yaprakların pikselleri yeşil tonlarda toplanırken hastalıklı yapraklarda sarı ve "
+              f"kahverengiye doğru belirgin bir kayma var (Şekil 2, sağ). Sarı-kahve aralığına düşen piksel oranı sağlıklı "
+              f"yapraklarda {pct(eda['yellow_brown_hue_frac']['Sağlıklı'])} iken hastalıklılarda "
+              f"{pct(eda['yellow_brown_hue_frac']['Hastalıklı'])}. Renk bu kadar ayırt edici olduğu için görüntüleri gri "
+              f"tonlamaya çevirmedim ve renk değişimi uygulayan veri artırmayı hafif tuttum. Dördüncüsü ve bence en önemlisi, "
+              f"aynı yaprağın birden fazla fotoğrafının bulunması (Şekil 2, sol). {thousands(eda['n_images'])} görüntü "
+              f"aslında yalnızca {thousands(eda['n_leaves'])} farklı yaprağa ait ve görüntülerin "
+              f"{pct(eda['frac_images_multi_photo_leaf'], 0)}’i birden çok kez fotoğraflanmış yapraklardan geliyor. Veriyi "
+              f"rastgele bölseydim aynı yaprak hem eğitimde hem testte yer alacak ve model olduğundan başarılı görünecekti.",
+         align="j")
     figures_side(doc, [("04_yaprak_gruplama.png", 7.2), ("05_renk_tonu.png", 8.2)],
                  "Şekil 2. Sol: fiziksel yaprak başına fotoğraf sayısı. Sağ: yaprak piksellerinin renk tonu dağılımı.")
-    para(doc, "Uygulanan ön işleme adımları:", bold_prefix=None, after=1)
+    para(doc, "Ön işleme adımları:", bold_prefix=None, after=1)
     bullets(doc, [
-        ("Veri bölme (yaprak bazlı): ", f"Veri setinin yaprak kimliğine göre hazırlanmış resmi test bölmesi kullanılmış, "
-         f"validation kümesi train içinden her sınıfta yaprakların %12,5’i seçilerek ayrılmıştır. Resmi bölmede iki kümeye "
-         f"birden düşen {prep['leaves_split_across_official']} yaprak tespit edilmiş, bunların {prep['test_images_moved_to_train']} "
-         f"test görüntüsü train’e taşınmıştır. Sonuç: train {thousands(prep['split_sizes']['train'])} / validation "
-         f"{thousands(prep['split_sizes']['val'])} / test {thousands(n_test)} görüntü (≈ %70/10/20), kümeler arasında ortak yaprak yok."),
-        ("Eksik / bozuk veri: ", "Tüm dosyalar açılabilir durumdadır; eksik etiket yoktur. Tüm görüntüler 256×256’dır."),
-        ("Yeniden boyutlandırma ve normalizasyon: ", "Görüntüler 224×224’e küçültülmüş, piksel değerleri 0–1 aralığına "
-         "çekildikten sonra ImageNet ortalama/standart sapması ile standardize edilmiştir (ön-eğitimli ağın beklediği girdi)."),
-        ("Veri artırma (yalnızca train): ", "Rastgele kırpma-ölçekleme (%70–100), yatay/dikey çevirme, ±20° döndürme ve "
-         "hafif parlaklık/kontrast/doygunluk değişimi. Amaç, modelin yaprağın konumunu ve çekim açısını değil, lezyonların "
-         "kendisini öğrenmesidir."),
+        ("Veri bölme: ", f"Veri setinin yaprak kimliğine göre hazırlanmış resmi test bölmesini kullandım. Validation "
+         f"kümesini de eğitim verisinden, her sınıftaki yaprakların %12,5’ini ayırarak oluşturdum. Kontrol ederken resmi "
+         f"bölmede bile {prep['leaves_split_across_official']} yaprağın iki kümeye birden düştüğünü fark ettim ve bu "
+         f"yaprakların {prep['test_images_moved_to_train']} test görüntüsünü eğitime taşıdım. Sonuçta "
+         f"{thousands(prep['split_sizes']['train'])} eğitim, {thousands(prep['split_sizes']['val'])} validation ve "
+         f"{thousands(n_test)} test görüntüsü elde ettim (yaklaşık %70/10/20). Artık hiçbir yaprak iki kümede birden yok."),
+        ("Eksik veya bozuk veri: ", "Bütün dosyalar sorunsuz açılıyor, etiketi eksik görüntü yok ve hepsi 256×256 boyutunda."),
+        ("Boyutlandırma ve normalizasyon: ", "Görüntüleri 224×224’e küçülttüm, piksel değerlerini 0–1 aralığına çektim ve "
+         "ön-eğitimli ağ bunu beklediği için ImageNet’in ortalama ve standart sapmasıyla standartlaştırdım."),
+        ("Veri artırma: ", "Sadece eğitim verisinde rastgele kırpma, yatay ve dikey çevirme, 20 dereceye kadar döndürme ve "
+         "hafif parlaklık-kontrast değişimi uyguladım. Böylece modelin yaprağın kadrajdaki yerini değil, lekelerin "
+         "kendisini öğrenmesini istedim."),
     ])
 
     # ---- 5. Model
     doc.add_heading("4. Model / Yöntem", 1)
-    para(doc, "Görüntü sınıflandırma problemi olduğu için konvolüsyonel sinir ağları (CNN) kullanılmıştır: konvolüsyon "
-              "katmanları yerel kenar, doku ve leke örüntülerini öğrenir, pooling katmanları uzamsal boyutu azaltarak "
-              "konumdan bağımsız temsil üretir. İki model karşılaştırılmıştır:", align="j")
+    para(doc, "Problem bir görüntü sınıflandırma problemi olduğu için konvolüsyonel sinir ağlarıyla (CNN) çalıştım. "
+              "Konvolüsyon katmanları kenar, doku ve leke gibi yerel desenleri yakalıyor, pooling katmanları ise boyutu "
+              "küçülterek bu desenlerin görüntünün neresinde olduğundan bağımsız hale gelmesini sağlıyor. Biri sıfırdan "
+              "eğitilen, diğeri hazır ağırlıklarla başlayan iki modeli karşılaştırdım:", align="j")
     table(doc, ["", "Basit CNN (baseline)", "EfficientNet-B0 (transfer learning)"],
           [["Başlangıç", "Rastgele ağırlıklar", "ImageNet (1,28 M görüntü) ön-eğitimli"],
            ["Mimari", "4 blok × [Conv3×3–BN–ReLU ×2 → MaxPool2×2]\n(32-64-128-256 filtre) → GAP → Dropout(0,3) → Dense(38)",
             "MBConv blokları (depthwise conv + squeeze-excitation), SiLU aktivasyon → GAP → Dropout(0,3) → Dense(38)"],
            ["Parametre", f"{cnn['Parametre (M)']:.2f} M".replace(".", ","), f"{eff['Parametre (M)']:.2f} M".replace(".", ",")],
            ["Çıkış", "38 nöron + softmax", "38 nöron + softmax"],
-           ["Gerekçe", "Problemin sıfırdan öğrenilebilirliğini gösteren referans", "Az veriyle güçlü genel görsel öznitelikler; mobilde çalışabilecek kadar hafif"]],
+           ["Neden?", "Hazır bilgi olmadan ne kadar başarılabileceğini görmek için referans", "ImageNet’ten gelen genel görsel bilgi; telefonda çalışacak kadar hafif"]],
           [2.4, 7.0, 7.6], font=8.5, bold_first_col=True)
-    para(doc, "Loss fonksiyonu olarak çok sınıflı sınıflandırmanın standardı olan çapraz entropi (cross-entropy) "
-              "kullanılmış; modelin aşırı emin tahminler üretmesini azaltmak için label smoothing (0,1) eklenmiştir. "
-              "Optimizer olarak ağırlık çürümesini (weight decay) gradyandan ayrı uygulayan AdamW seçilmiştir. "
-              "Batch normalization ve dropout düzenlileştirme (regularization) amacıyla kullanılmıştır.", align="j")
+    para(doc, "Loss fonksiyonu olarak çok sınıflı problemlerde standart olan cross-entropy’yi kullandım ve modelin "
+              "gereğinden emin tahminler yapmasını engellemek için 0,1 değerinde label smoothing ekledim. Optimizer olarak "
+              "AdamW’yi seçtim, çünkü weight decay’i gradyan güncellemesinden ayrı uyguluyor ve ince ayarda daha kararlı "
+              "çalışıyor. Aşırı öğrenmeye karşı batch normalization ve dropout katmanlarından yararlandım.", align="j")
 
     # ---- 6. Eğitim
     doc.add_heading("5. Eğitim Süreci", 1)
@@ -284,10 +289,11 @@ def build():
            ["Başlangıç öğrenme oranı", "1e‑3", "5e‑4 (ön-eğitimli ağırlıkları korumak için)"],
            ["Eğitim süresi (RTX 4060)", f"{hc['train_minutes']:.0f} dk", f"{he['train_minutes']:.0f} dk"]],
           [5.0, 5.0, 7.0], font=8.5, bold_first_col=True)
-    para(doc, "Her iki modelde öğrenme oranı 1 epoch lineer ısınmadan sonra cosine eğrisiyle azaltılmış; weight decay 1e‑4, "
-              "label smoothing 0,1 alınmıştır. Her epoch sonunda validation kümesinde macro-F1 hesaplanmış, en yüksek değeri veren ağırlıklar saklanmış "
-              "ve 4 epoch boyunca iyileşme olmazsa eğitimin durması (erken durdurma) sağlanmıştır. Test kümesine yalnızca "
-              "en sonda, bir kez bakılmıştır. Eğitim, karışık hassasiyet (bfloat16) ile GPU’da yapılmıştır.", align="j")
+    para(doc, "İki modelde de öğrenme oranını ilk epoch boyunca yavaşça artırıp ardından cosine eğrisiyle düşürdüm; "
+              "weight decay 1e‑4 olarak kaldı. Her epoch sonunda validation kümesinde macro-F1’i hesapladım ve en iyi "
+              "sonucu veren ağırlıkları sakladım. 4 epoch üst üste gelişme olmazsa eğitimi durduracak şekilde erken "
+              "durdurma ekledim. Test kümesine yalnızca en sonda bir kez baktım. Eğitimi hızlandırmak için GPU’da "
+              "bfloat16 karışık hassasiyet kullandım.", align="j")
     figure(doc, "06_egitim_egrileri.png", 17, "Şekil 3. Eğitim ve validation loss/accuracy eğrileri ile validation macro-F1 "
                                               "(kesikli: train, düz: validation).")
     return doc, dict(cnn=cnn, eff=eff, pairs=pairs, pairs_cnn=pairs_cnn, rep=rep, err=err, pdoc=pdoc, n_test=n_test,
@@ -300,9 +306,9 @@ def build_results(doc, d):
 
     # ---- 7. Değerlendirme
     doc.add_heading("6. Değerlendirme Sonuçları", 1)
-    para(doc, f"Modeller, eğitim ve model seçiminde hiç kullanılmamış {thousands(n_test)} görüntülük test kümesinde "
-              "değerlendirilmiştir. Precision, recall ve F1 her sınıf için ayrı hesaplanıp ortalaması alınmıştır "
-              "(macro); böylece küçük sınıflar büyük sınıflar kadar ağırlık taşır.", align="j")
+    para(doc, f"İki modeli de eğitimde ve model seçiminde hiç kullanmadığım {thousands(n_test)} görüntülük test kümesinde "
+              "değerlendirdim. Precision, recall ve F1 değerlerini her sınıf için ayrı hesaplayıp ortalamalarını aldım "
+              "(macro). Bu sayede küçük sınıflar da büyük sınıflar kadar hesaba katılıyor.", align="j")
     rows = []
     for r in (cnn, eff):
         rows.append([r["Model"], pct(r["Accuracy"], 2), num(r["Precision (macro)"]), num(r["Recall (macro)"]),
@@ -314,15 +320,16 @@ def build_results(doc, d):
     fc = rep["simple_cnn"]["f1-score"]
     weakest = ", ".join(f"{short_name(c)} ({num(fe[c])})" for c in fe.index[:3])
     n_perfect = int((fe >= 0.9999).sum())
-    para(doc, f"Transfer learning modeli her metrikte daha iyidir: test hatası {int(cnn['Hatalı tahmin'])}’den "
-              f"{int(eff['Hatalı tahmin'])}’e (yaklaşık üçte bire) inmiş, macro-F1 {num(cnn['F1 (macro)'])}’ten "
-              f"{num(eff['F1 (macro)'])}’e çıkmıştır. EfficientNet ilk epoch’ta %98 validation doğruluğuna ulaşırken "
-              f"basit CNN bu seviyeye ancak 9. epoch’ta gelmiştir (Şekil 3); ImageNet öznitelikleri öğrenmeyi büyük "
-              f"ölçüde hızlandırmıştır. Train ve validation eğrileri birbirine çok yakın olduğundan belirgin bir aşırı "
-              f"öğrenme yoktur. EfficientNet 3,4 kat fazla parametreye rağmen daha hızlıdır, çünkü basit CNN ilk "
-              f"katmanlarda tam çözünürlükte konvolüsyon yapar. Sınıf bazında "
-              f"EfficientNet {n_perfect} sınıfta hatasızdır; en düşük F1 skorları {weakest} sınıflarındadır. "
-              f"Basit CNN’de de en zayıf sınıf {short_name(fc.idxmin())} ({num(fc.min())}) olmuştur.", align="j")
+    para(doc, f"Transfer learning ile eğittiğim model bütün metriklerde öne geçti. Test kümesindeki hata sayısı "
+              f"{int(cnn['Hatalı tahmin'])}’den {int(eff['Hatalı tahmin'])}’e, yani yaklaşık üçte bire indi ve macro-F1 "
+              f"{num(cnn['F1 (macro)'])}’ten {num(eff['F1 (macro)'])}’e yükseldi. Eğitim eğrilerinde fark daha da net "
+              f"görülüyor (Şekil 3). EfficientNet daha ilk epoch’ta %98 validation doğruluğuna ulaştı, basit CNN ise bu "
+              f"seviyeye ancak 9. epoch’ta gelebildi. Eğitim ve validation eğrileri birbirine çok yakın seyrettiği için "
+              f"iki modelde de belirgin bir aşırı öğrenme görmedim. Beni şaşırtan nokta, EfficientNet’in 3,4 kat fazla "
+              f"parametresine rağmen daha hızlı çalışması oldu. Bunun sebebi, basit CNN’in ilk katmanlarında tam "
+              f"çözünürlükte konvolüsyon yapması. Sınıf bazında bakınca EfficientNet {n_perfect} sınıfta hiç hata "
+              f"yapmadı. En düşük F1 skorları {weakest} sınıflarında çıktı. Basit CNN’in en çok zorlandığı sınıf da "
+              f"{short_name(fc.idxmin())} oldu ({num(fc.min())}).", align="j")
     figure(doc, "07_confusion_matrix_efficientnet.png", 13.5,
            "Şekil 4. EfficientNet-B0 normalize confusion matrix (satır: gerçek sınıf). Kırmızı kutular ≥%1 karışmayı "
            "ve yüzdesini gösterir; köşegen dışındaki hücrelerin neredeyse tamamı sıfırdır.")
@@ -333,35 +340,38 @@ def build_results(doc, d):
     table(doc, ["Gerçek sınıf", "Tahmin edilen", "Adet", "Gerçek sınıfın oranı"],
           [[r.gercek, r.tahmin, int(r.adet), pct(r.gercek_sinif_orani)] for r in top.itertuples()],
           [5.6, 5.6, 1.4, 3.4], font=8.5)
-    bullets(doc, [
-        ("Mısır gri yaprak lekesi ↔ kuzey yaprak yanıklığı: ", f"Hataların en büyük grubu ({int(top.adet.iloc[0] + top.adet.iloc[1])} "
-         f"/ {int(eff['Hatalı tahmin'])}). İki hastalık da mısır yaprağında uzun, açık kahverengi nekrotik çizgiler oluşturur; "
-         "erken evrede uzmanlar bile laboratuvar testi olmadan zor ayırır. Bu sınıfın test örneği de azdır (88)."),
-        ("Biber bakteriyel leke → portakal yeşillenme hastalığı: ", "Hatalı tahmin galerisinde (Şekil 6) bu biber "
-         "yapraklarının tamamen sararmış olduğu görülür. Portakal sınıfının ayırt edici özelliği de sarı yapraktır; "
-         "model şekil yerine renge dayanan bir kısa yol (shortcut) kullanmıştır."),
-        ("Patates ↔ domates geç yanıklığı: ", "Her iki bitkide de aynı patojen (Phytophthora infestans) benzer lezyonlar "
-         "oluşturur. Model hastalığı doğru tanıyıp bitki türünü karıştırmaktadır; bu, “mantıklı” bir hatadır."),
-        ("Veri kalitesi: ", "En emin olunan hatalardan biri “Soya – sağlıklı” etiketli ama yaprak içermeyen boş bir "
-         "arka plan fotoğrafıdır; bazı “Yaban mersini – sağlıklı” örnekleri ise diğerlerinden farklı olarak siyah arka "
-         "planlıdır. Yani hataların bir kısmı modelden değil, etiket/çekim hatalarından kaynaklanır."),
-        ("Basit CNN: ", "Ek olarak domates hastalıklarını kendi aralarında (hedef leke ↔ örümcek akarı) karıştırmıştır."),
-    ])
+    para(doc, f"EfficientNet’in hatalarını tek tek incelediğimde çoğunun birkaç sınıf çiftinde toplandığını gördüm. En "
+              f"büyük grup mısırdaki gri yaprak lekesi ile kuzey yaprak yanıklığı: {int(eff['Hatalı tahmin'])} hatanın "
+              f"{int(top.adet.iloc[0] + top.adet.iloc[1])}’u bu ikisi arasında. İki hastalık da mısır yaprağında uzun, açık "
+              f"kahverengi çizgiler bırakıyor ve erken evrede bir uzmanın bile laboratuvar testi yapmadan ayırması zor. "
+              f"Gri yaprak lekesinin test kümesinde yalnızca 88 örneği olması da işi zorlaştırıyor.", align="j")
+    para(doc, "İkinci ilginç hata, biberdeki bakteriyel lekenin portakal yeşillenme hastalığı olarak tahmin edilmesi. "
+              "Şekil 6’ya bakınca bu biber yapraklarının tamamen sararmış olduğu görülüyor. Portakal sınıfındaki yaprakların "
+              "da en belirgin özelliği sarı renk olduğundan, model burada yaprağın şekline değil rengine bakarak karar "
+              "vermiş gibi görünüyor. Patates ile domatesin geç yanıklığını karıştırması ise daha anlaşılır bir hata, "
+              "çünkü iki bitkide de bu hastalığa aynı patojen (Phytophthora infestans) neden oluyor ve lekeler neredeyse "
+              "aynı. Model hastalığı doğru bulup bitkiyi karıştırıyor.", align="j")
+    para(doc, "Hataların bir kısmının modelden değil veriden kaynaklandığını da fark ettim. Modelin en emin olduğu "
+              "hatalardan biri “Soya – sağlıklı” olarak etiketlenmiş ama içinde yaprak bile olmayan boş bir zemin "
+              "fotoğrafı. Bazı “Yaban mersini – sağlıklı” görüntüleri de diğerlerinden farklı olarak siyah zemin üzerinde "
+              "çekilmiş. Basit CNN bunlara ek olarak domates hastalıklarını, özellikle hedef leke ile örümcek akarını, "
+              "kendi aralarında daha sık karıştırdı.", align="j")
     figure(doc, "11_gradcam.png", 15.5, "Şekil 5. Grad-CAM ısı haritaları (2. satır: basit CNN, 3. satır: EfficientNet-B0). "
                                         "Yeşil: doğru, kırmızı: yanlış tahmin.")
-    para(doc, "Grad-CAM (Şekil 5), son konvolüsyon katmanındaki gradyanları kullanarak modelin kararını etkileyen bölgeleri "
-              "gösterir. Basit CNN çoğu örnekte doğrudan hastalık lekelerine odaklanmaktadır. EfficientNet’in haritası daha "
-              "kaba (7×7 çözünürlük) ve yaprağın geneline yayılmıştır. Mısır pası örneğinde ise iki model de ağırlıklı "
-              "olarak siyah arka plana bakmaktadır: PlantVillage’da bazı sınıfların arka planı farklı olduğundan, "
-              "modeller kısmen arka planı ezberlemiş olabilir.", align="j")
+    para(doc, "Modellerin karar verirken yaprağın neresine baktığını görmek için Grad-CAM kullandım (Şekil 5). Basit CNN "
+              "çoğu örnekte doğrudan lekelere odaklanıyor. EfficientNet’in haritası ise son katmanın çözünürlüğü 7×7 "
+              "olduğu için daha kaba ve yaprağın geneline yayılıyor. Mısır pası örneği ayrıca dikkat çekici, çünkü burada "
+              "iki model de daha çok siyah zemine bakıyor. PlantVillage’da bazı sınıfların zemini diğerlerinden farklı "
+              "olduğu için modellerin bir ölçüde zemini ezberlemiş olması muhtemel.", align="j")
     t7 = conf["efficientnet_b0"]["thr_0.7"]
     c7 = conf["simple_cnn"]["thr_0.7"]
-    para(doc, f"Güven analizi: EfficientNet’in doğru tahminlerdeki ortalama güveni {pct(conf['efficientnet_b0']['mean_conf_correct'], 0)}, "
-              f"yanlışlarda {pct(conf['efficientnet_b0']['mean_conf_wrong'], 0)}’dır. Güveni 0,70’in altındaki tahminler "
-              f"uzmana yönlendirilirse görüntülerin {pct(t7['coverage'])}’i otomatik sınıflanır, bu kısımda doğruluk "
-              f"{pct(t7['acc_above'], 2)}’ye çıkar ve hataların {pct(t7['errors_caught'], 0)}’i yakalanır (basit CNN’de "
-              f"{pct(c7['errors_caught'], 0)}); sistem böylece “emin değilim” diyebilir. (Label smoothing nedeniyle "
-              f"maksimum güven ≈ %92’dir.)", align="j")
+    para(doc, f"Son olarak modelin kendinden ne kadar emin olduğuna baktım. EfficientNet doğru tahminlerinde ortalama "
+              f"{pct(conf['efficientnet_b0']['mean_conf_correct'], 0)}, yanlış tahminlerinde ise "
+              f"{pct(conf['efficientnet_b0']['mean_conf_wrong'], 0)} güven veriyor. Güveni 0,70’in altında kalan tahminleri "
+              f"bir uzmana yönlendirdiğimizi düşünürsek görüntülerin {pct(t7['coverage'])}’i yine otomatik sınıflanıyor, "
+              f"bu kısımdaki doğruluk {pct(t7['acc_above'], 2)}’ye çıkıyor ve hataların {pct(t7['errors_caught'], 0)}’i "
+              f"yakalanıyor. Basit CNN’de bu oran {pct(c7['errors_caught'], 0)}. Label smoothing kullandığım için en yüksek "
+              f"güven değeri %92 civarında kalıyor.", align="j")
     figure(doc, "09_hatali_tahminler.png", 16.5, "Şekil 6. EfficientNet-B0’ın en yüksek güvenle yaptığı yanlış tahminler.")
 
     # PlantDoc
@@ -373,42 +383,43 @@ def build_results(doc, d):
             pct(pdoc[n]["Sağlıklı/hastalıklı doğruluğu"])] for n in names],
           [5.0, 3.6, 3.6, 4.6], font=8.5, highlight_row=2)
     e = pdoc["EfficientNet-B0"]
-    para(doc, f"Asıl sınama bu testtir. PlantVillage testinde {pct(eff['Accuracy'])} doğruluk veren EfficientNet, internetten "
-              f"toplanmış gerçek ortam görüntülerinde tam sınıfı yalnızca {pct(e['Tam sınıf doğruluğu'])} oranında doğru "
-              f"bulmaktadır. Sonuç rastgele tahminin ({pct(pdoc['Referans (çoğunluk)']['Tam sınıf doğruluğu'])}) belirgin "
-              f"üzerindedir ve sağlıklı/hastalıklı ayrımında {pct(e['Sağlıklı/hastalıklı doğruluğu'])} doğruluk korunmaktadır, "
-              f"ancak sistem bu hâliyle tarlada kullanılamaz. Nedeni “alan kayması”dır (domain shift): eğitim görüntüleri "
-              f"düz arka planlı, tek yapraklı ve standart ışıklıdır; tarla görüntülerinde ise toprak, gökyüzü, birden çok "
-              f"yaprak, gölge, filigran ve farklı kamera açıları vardır (Şekil 7). Ortalama güvenin "
-              f"{pct(e['Ortalama güven'], 0)}’e düşmesi, modelin bu belirsizliği kısmen fark ettiğini gösterir. Transfer "
-              f"learning burada da basit CNN’den daha dayanıklıdır ({pct(pdoc['Basit CNN']['Tam sınıf doğruluğu'])} → "
-              f"{pct(e['Tam sınıf doğruluğu'])}).", align="j")
+    para(doc, f"Projenin en öğretici kısmı bu test oldu. PlantVillage testinde {pct(eff['Accuracy'])} doğruluğa ulaşan "
+              f"EfficientNet, internetten toplanmış gerçek ortam fotoğraflarında tam sınıfı ancak "
+              f"{pct(e['Tam sınıf doğruluğu'])} oranında doğru buldu. Bu sonuç her seferinde en kalabalık sınıfı söylemekten "
+              f"({pct(pdoc['Referans (çoğunluk)']['Tam sınıf doğruluğu'])}) çok daha iyi ve model sağlıklı ile hastalıklı "
+              f"yaprağı hâlâ {pct(e['Sağlıklı/hastalıklı doğruluğu'])} doğrulukla ayırabiliyor. Yine de bu hâliyle tarlada "
+              f"kullanılabilecek bir sistem değil. Bunun nedeni literatürde domain shift (alan kayması) olarak geçen durum. "
+              f"Eğitim fotoğraflarının hepsi düz zeminli, tek yapraklı ve benzer ışıkta çekilmişken tarla fotoğraflarında "
+              f"toprak, gökyüzü, birden fazla yaprak, gölge, filigran ve çok farklı açılar var (Şekil 7). Ortalama güvenin "
+              f"{pct(e['Ortalama güven'], 0)}’e düşmesi, modelin bu belirsizliği bir ölçüde sezdiğini gösteriyor. Transfer "
+              f"learning burada da daha dayanıklı çıktı: basit CNN’de tam sınıf doğruluğu "
+              f"{pct(pdoc['Basit CNN']['Tam sınıf doğruluğu'])}’te kaldı.", align="j")
     figure(doc, "12_plantdoc_ornekler.png", 17, "Şekil 7. PlantDoc tarla görüntülerinde EfficientNet-B0 tahminleri "
                                                "(G: gerçek, T: tahmin; yeşil doğru, kırmızı yanlış).")
 
     # ---- 9. Sonuç
     doc.add_heading("8. Sonuç ve Geliştirme Önerileri", 1)
-    para(doc, f"Bu çalışmada 38 sınıflı bitki hastalığı sınıflandırması için sıfırdan eğitilen bir CNN ile ImageNet "
-              f"ön-eğitimli EfficientNet-B0 karşılaştırılmıştır. Transfer learning daha yüksek başarı (macro-F1 "
-              f"{num(eff['F1 (macro)'])}, {thousands(n_test)} test görüntüsünde {int(eff['Hatalı tahmin'])} hata), daha kısa "
-              f"eğitim ve daha hızlı çıkarım sağlamıştır. Sızıntısız (yaprak bazlı) değerlendirme ve laboratuvar dışı test "
-              f"ise modelin kontrollü koşullarda neredeyse kusursuz olduğunu, ancak bu başarının tarla fotoğraflarına "
-              f"doğrudan taşınmadığını göstermiştir. Modelin "
-              f"güçlü yönü, iyi çekilmiş tek yaprak fotoğraflarında hızlı ve güvenilir ön teşhis koyabilmesidir; zayıf "
-              f"yönleri görsel olarak benzer hastalıkları karıştırması, renk ve arka plan gibi kısa yollara dayanabilmesi "
-              f"ve karmaşık arka planlara dayanıksız olmasıdır.", align="j")
-    para(doc, "Geliştirme önerileri:", after=1)
+    para(doc, f"Bu projede 38 sınıflı bitki hastalığı sınıflandırması için sıfırdan eğittiğim bir CNN’i ImageNet "
+              f"ağırlıklarıyla başlayan EfficientNet-B0 ile karşılaştırdım. Transfer learning hem daha başarılı oldu "
+              f"({thousands(n_test)} test görüntüsünde {int(eff['Hatalı tahmin'])} hata, macro-F1 {num(eff['F1 (macro)'])}) "
+              f"hem de daha kısa sürede eğitilip daha hızlı çalıştı. Veriyi yaprak bazında bölmek ve modeli bir de tarla "
+              f"fotoğraflarıyla denemek ise sonuçlara daha gerçekçi bakmamı sağladı. Model kontrollü koşullarda neredeyse "
+              f"hatasız çalışıyor ama bu başarı gerçek tarla fotoğraflarına aynen taşınmıyor. Güçlü yanı, düzgün çekilmiş "
+              f"tek yaprak fotoğraflarında hızlı ve güvenilir bir ön teşhis koyabilmesi. Zayıf yanları ise birbirine "
+              f"benzeyen hastalıkları karıştırması, zaman zaman renk ve zemin gibi ipuçlarına fazla güvenmesi ve "
+              f"karmaşık arka planlarda zorlanması.", align="j")
+    para(doc, "Projeyi geliştirmek için yapılabilecekler:", after=1)
     bullets(doc, [
-        ("Gerçek ortam verisi: ", "PlantDoc’un eğitim kümesi veya sahada çekilmiş fotoğraflarla ince ayar yapmak; alan "
-         "kaymasını azaltmanın en etkili yoludur."),
-        ("Arka plan bağımsızlığı: ", "PlantVillage’ın arka planı silinmiş (segmented) sürümünü kullanıp yaprakları rastgele "
-         "doğal arka planlara yapıştırarak eğitmek; böylece arka plan kısa yolu ortadan kalkar."),
-        ("İki aşamalı sistem: ", "Önce bir nesne tespit modeliyle (ör. YOLO) yaprağı bulup kırpmak, sonra sınıflandırmak; "
-         "ayrıca önce bitki türünü, sonra hastalığı tahmin eden hiyerarşik bir yapı."),
-        ("Güvene dayalı karar: ", "Güveni düşük tahminlerde kullanıcıya yeni fotoğraf çekmesini veya uzmana danışmasını "
-         "önermek; daha güvenilir olasılıklar için kalibrasyon (temperature scaling)."),
-        ("Veri temizliği ve daha güçlü artırma: ", "Boş/yanlış etiketli görüntülerin ayıklanması; bulanıklık, gölge ve "
-         "perspektif gibi artırmaların eklenmesi."),
+        ("Gerçek ortam verisi: ", "Modeli PlantDoc’un eğitim kümesi veya sahada çekilmiş fotoğraflarla ince ayardan "
+         "geçirmek. Alan kaymasını azaltmanın en doğrudan yolu bu."),
+        ("Zeminden bağımsız eğitim: ", "PlantVillage’ın zemini silinmiş sürümünü kullanıp yaprakları rastgele doğal "
+         "arka planların üzerine yerleştirerek eğitmek. Böylece model zemini ezberleyemez."),
+        ("İki aşamalı sistem: ", "Önce YOLO gibi bir nesne tespit modeliyle yaprağı bulup kırpmak, sonra sınıflandırmak. "
+         "Önce bitki türünü, sonra hastalığı tahmin eden hiyerarşik bir yapı da denenebilir."),
+        ("Güvene göre karar: ", "Model emin olmadığında kullanıcıdan yeni bir fotoğraf istemek ya da uzmana danışmasını "
+         "önermek. Olasılıkları daha güvenilir hale getirmek için temperature scaling ile kalibrasyon yapılabilir."),
+        ("Veri temizliği ve daha güçlü artırma: ", "Boş veya yanlış etiketli görüntüleri ayıklamak, bulanıklık, gölge "
+         "ve perspektif gibi artırmalar eklemek."),
     ])
 
     # ---- Kaynaklar
