@@ -15,7 +15,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 from src.config import ARTIFACTS, FIGURES, ROOT, short_name
 
-REPO_URL = "https://github.com/mehmetsayman/Makine_ve_Derin_Ogrenme"
+REPO_URL = "https://github.com/mehmetsayman2/Makine_ve_Derin_Ogrenme"
 OUT = ROOT / "reports" / "Bitki_Hastaligi_Tespiti_Proje_Raporu.docx"
 ACCENT = RGBColor(0x1F, 0x4E, 0x79)
 FONT = "Calibri"
