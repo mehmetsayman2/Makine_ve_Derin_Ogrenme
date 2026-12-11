@@ -16,6 +16,7 @@ from docx.shared import Cm, Pt, RGBColor
 from src.config import ARTIFACTS, FIGURES, ROOT, short_name
 
 REPO_URL = "https://github.com/mehmetsayman2/Makine_ve_Derin_Ogrenme"
+AUTHOR = "Mehmet Sayman"
 OUT = ROOT / "reports" / "Bitki_Hastaligi_Tespiti_Proje_Raporu.docx"
 ACCENT = RGBColor(0x1F, 0x4E, 0x79)
 FONT = "Calibri"
@@ -194,6 +195,8 @@ def build():
              size=16, align="c", after=2)
     for r in t.runs:
         r.bold, r.font.color.rgb = True, ACCENT
+    a = para(doc, AUTHOR, size=11.5, align="c", after=2)
+    a.runs[0].bold = True
     para(doc, "Makine ve Derin Öğrenme Uygulamaları – Proje Raporu  ·  Proje türü: Derin öğrenme – görüntü sınıflandırma",
          size=9.5, align="c", italic=True, after=2)
     p = para(doc, "Kod ve tüm çıktılar: ", size=9.5, align="c", after=8)
@@ -231,7 +234,8 @@ def build():
     figures_side(doc, [("01_sinif_dagilimi.png", 8.4), ("03_ornek_goruntuler.png", 8.6)],
                  "Şekil 1. Sol: 38 sınıfın görüntü sayıları (yeşil: sağlıklı, kırmızı: hastalıklı). "
                  "Sağ: örnek görüntüler; üst satırda birbirine görsel olarak çok benzeyen domates hastalıkları.")
-    para(doc, "Veri analizinde öne çıkan dört bulgu ve bunların modelleme kararlarına etkisi şöyle:", align="j", after=2)
+    intro = para(doc, "Veri analizinde öne çıkan dört bulgu ve bunların modelleme kararlarına etkisi şöyle:", align="j", after=2)
+    intro.paragraph_format.keep_with_next = True
     para(doc, f"Sınıflar arasında {eda['imbalance_ratio']:.0f} kata varan fark olduğu için accuracy tek başına yanıltıcı "
               f"olabilirdi. Bu yüzden ana metrik olarak her sınıfa eşit ağırlık veren macro-F1’i seçtim; patates–sağlıklı, "
               f"elma–sedir pası gibi küçük sınıfların sonuçlarını ayrıca inceledim.",
