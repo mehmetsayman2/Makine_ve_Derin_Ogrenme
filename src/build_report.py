@@ -165,6 +165,10 @@ def table(doc, header, rows, widths_cm, font=9, bold_first_col=False, highlight_
                 r.bold = True
             if j > 0:
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            # tabloyu tek parça tut: satır bölünmesin, son satır hariç hepsi sonrakine bağlı
+            p.paragraph_format.keep_with_next = i < len(rows)
+        tr_pr = t.rows[i]._tr.get_or_add_trPr()
+        tr_pr.append(OxmlElement("w:cantSplit"))
     doc.add_paragraph().paragraph_format.space_after = Pt(0)
     return t
 
@@ -204,7 +208,7 @@ def build():
               "ait olduğunu ve hastalıklı olup olmadığını tahmin eden bir model geliştirdim. Model 38 sınıftan birini "
               "seçiyor, örneğin “Domates – Erken yanıklık” ya da “Elma – Sağlıklı”. Hedefim, telefonla çekilen bir "
               "fotoğrafa ön teşhis koyabilecek bir sınıflandırıcı elde etmek ve bunun gerçek tarla koşullarında ne kadar "
-              "işe yaradığını da görmekti.", align="j")
+              "güvenilir olduğunu ölçmekti.", align="j")
 
     # ---- 3. Veri seti
     doc.add_heading("2. Veri Seti", 1)
@@ -227,22 +231,25 @@ def build():
     figures_side(doc, [("01_sinif_dagilimi.png", 8.4), ("03_ornek_goruntuler.png", 8.6)],
                  "Şekil 1. Sol: 38 sınıfın görüntü sayıları (yeşil: sağlıklı, kırmızı: hastalıklı). "
                  "Sağ: örnek görüntüler; üst satırda birbirine görsel olarak çok benzeyen domates hastalıkları.")
-    para(doc, f"Veriyi incelerken dört şey dikkatimi çekti. İlki sınıf dengesizliği (Şekil 1). Sınıflar arasında "
-              f"{eda['imbalance_ratio']:.0f} kata varan fark olduğu için accuracy tek başına yanıltıcı olabilirdi. Bu "
-              f"yüzden ana metrik olarak her sınıfa eşit ağırlık veren macro-F1’i seçtim ve patates–sağlıklı, elma–sedir "
-              f"pası gibi küçük sınıflara ayrıca baktım. İkincisi, bazı sınıfların birbirine çok benzemesi. Domateste "
-              f"erken yanıklık, hedef leke ve septoria lekesi yaprakta benzer koyu kahverengi halkalar bırakıyor, dolayısıyla "
-              f"modelin en çok bu sınıflarda zorlanacağını tahmin ettim.", align="j")
-    para(doc, f"Üçüncüsü renk. Sağlıklı yaprakların pikselleri yeşil tonlarda toplanırken hastalıklı yapraklarda sarı ve "
-              f"kahverengiye doğru belirgin bir kayma var (Şekil 2, sağ). Sarı-kahve aralığına düşen piksel oranı sağlıklı "
-              f"yapraklarda {pct(eda['yellow_brown_hue_frac']['Sağlıklı'])} iken hastalıklılarda "
-              f"{pct(eda['yellow_brown_hue_frac']['Hastalıklı'])}. Renk bu kadar ayırt edici olduğu için görüntüleri gri "
-              f"tonlamaya çevirmedim ve renk değişimi uygulayan veri artırmayı hafif tuttum. Dördüncüsü ve bence en önemlisi, "
-              f"aynı yaprağın birden fazla fotoğrafının bulunması (Şekil 2, sol). {thousands(eda['n_images'])} görüntü "
-              f"aslında yalnızca {thousands(eda['n_leaves'])} farklı yaprağa ait ve görüntülerin "
-              f"{pct(eda['frac_images_multi_photo_leaf'], 0)}’i birden çok kez fotoğraflanmış yapraklardan geliyor. Veriyi "
-              f"rastgele bölseydim aynı yaprak hem eğitimde hem testte yer alacak ve model olduğundan başarılı görünecekti.",
-         align="j")
+    para(doc, "Veri analizinde öne çıkan dört bulgu ve bunların modelleme kararlarına etkisi şöyle:", align="j", after=2)
+    para(doc, f"Sınıflar arasında {eda['imbalance_ratio']:.0f} kata varan fark olduğu için accuracy tek başına yanıltıcı "
+              f"olabilirdi. Bu yüzden ana metrik olarak her sınıfa eşit ağırlık veren macro-F1’i seçtim; patates–sağlıklı, "
+              f"elma–sedir pası gibi küçük sınıfların sonuçlarını ayrıca inceledim.",
+         bold_prefix="Sınıf dengesizliği (Şekil 1). ", align="j", after=2)
+    para(doc, "Domateste erken yanıklık, hedef leke ve septoria lekesi yaprakta benzer koyu kahverengi halkalar bırakıyor. "
+              "Bu nedenle modelin en çok bu sınıflarda zorlanmasını bekledim.",
+         bold_prefix="Görsel olarak benzer sınıflar. ", align="j", after=2)
+    para(doc, f"Sağlıklı yaprakların pikselleri yeşil tonda (≈100°) yoğunlaşırken hastalıklı yapraklarda sarı-kahverengiye "
+              f"doğru belirgin bir kayma var. 15°–70° aralığına düşen piksel oranı sağlıklı yapraklarda "
+              f"{pct(eda['yellow_brown_hue_frac']['Sağlıklı'])}, hastalıklılarda "
+              f"{pct(eda['yellow_brown_hue_frac']['Hastalıklı'])}. Renk ayırt edici bir bilgi olduğu için görüntüleri gri "
+              f"tonlamaya çevirmedim ve renk değiştiren veri artırmayı hafif tuttum.",
+         bold_prefix="Renk tonu (Şekil 2, sağ). ", align="j", after=2)
+    para(doc, f"{thousands(eda['n_images'])} görüntü yalnızca {thousands(eda['n_leaves'])} farklı yaprağa ait ve "
+              f"görüntülerin {pct(eda['frac_images_multi_photo_leaf'], 0)}’i birden çok kez fotoğraflanmış yapraklardan "
+              f"geliyor. Veri rastgele bölünseydi aynı yaprak hem eğitimde hem testte yer alır ve başarı olduğundan "
+              f"yüksek ölçülürdü (veri sızıntısı). Bu bulgu, veriyi yaprak bazında bölme kararının temel gerekçesidir.",
+         bold_prefix="Aynı yaprağın birden çok fotoğrafı (Şekil 2, sol). ", align="j")
     figures_side(doc, [("04_yaprak_gruplama.png", 7.2), ("05_renk_tonu.png", 8.2)],
                  "Şekil 2. Sol: fiziksel yaprak başına fotoğraf sayısı. Sağ: yaprak piksellerinin renk tonu dağılımı.")
     para(doc, "Ön işleme adımları:", bold_prefix=None, after=1)
@@ -289,7 +296,7 @@ def build():
            ["Başlangıç öğrenme oranı", "1e‑3", "5e‑4 (ön-eğitimli ağırlıkları korumak için)"],
            ["Eğitim süresi (RTX 4060)", f"{hc['train_minutes']:.0f} dk", f"{he['train_minutes']:.0f} dk"]],
           [5.0, 5.0, 7.0], font=8.5, bold_first_col=True)
-    para(doc, "İki modelde de öğrenme oranını ilk epoch boyunca yavaşça artırıp ardından cosine eğrisiyle düşürdüm; "
+    para(doc, "İki modelde de öğrenme oranını 1 epoch’luk lineer ısınmanın (warmup) ardından cosine eğrisiyle düşürdüm; "
               "weight decay 1e‑4 olarak kaldı. Her epoch sonunda validation kümesinde macro-F1’i hesapladım ve en iyi "
               "sonucu veren ağırlıkları sakladım. 4 epoch üst üste gelişme olmazsa eğitimi durduracak şekilde erken "
               "durdurma ekledim. Test kümesine yalnızca en sonda bir kez baktım. Eğitimi hızlandırmak için GPU’da "
@@ -325,8 +332,8 @@ def build_results(doc, d):
               f"{num(cnn['F1 (macro)'])}’ten {num(eff['F1 (macro)'])}’e yükseldi. Eğitim eğrilerinde fark daha da net "
               f"görülüyor (Şekil 3). EfficientNet daha ilk epoch’ta %98 validation doğruluğuna ulaştı, basit CNN ise bu "
               f"seviyeye ancak 9. epoch’ta gelebildi. Eğitim ve validation eğrileri birbirine çok yakın seyrettiği için "
-              f"iki modelde de belirgin bir aşırı öğrenme görmedim. Beni şaşırtan nokta, EfficientNet’in 3,4 kat fazla "
-              f"parametresine rağmen daha hızlı çalışması oldu. Bunun sebebi, basit CNN’in ilk katmanlarında tam "
+              f"iki modelde de belirgin bir aşırı öğrenme görmedim. Dikkat çekici bir sonuç da EfficientNet’in 3,4 kat "
+              f"fazla parametresine rağmen daha hızlı çalışması. Bunun sebebi, basit CNN’in ilk katmanlarında tam "
               f"çözünürlükte konvolüsyon yapması. Sınıf bazında bakınca EfficientNet {n_perfect} sınıfta hiç hata "
               f"yapmadı. En düşük F1 skorları {weakest} sınıflarında çıktı. Basit CNN’in en çok zorlandığı sınıf da "
               f"{short_name(fc.idxmin())} oldu ({num(fc.min())}).", align="j")
@@ -345,7 +352,7 @@ def build_results(doc, d):
               f"{int(top.adet.iloc[0] + top.adet.iloc[1])}’u bu ikisi arasında. İki hastalık da mısır yaprağında uzun, açık "
               f"kahverengi çizgiler bırakıyor ve erken evrede bir uzmanın bile laboratuvar testi yapmadan ayırması zor. "
               f"Gri yaprak lekesinin test kümesinde yalnızca 88 örneği olması da işi zorlaştırıyor.", align="j")
-    para(doc, "İkinci ilginç hata, biberdeki bakteriyel lekenin portakal yeşillenme hastalığı olarak tahmin edilmesi. "
+    para(doc, "Dikkat çeken ikinci hata, biberdeki bakteriyel lekenin portakal yeşillenme hastalığı olarak tahmin edilmesi. "
               "Şekil 6’ya bakınca bu biber yapraklarının tamamen sararmış olduğu görülüyor. Portakal sınıfındaki yaprakların "
               "da en belirgin özelliği sarı renk olduğundan, model burada yaprağın şekline değil rengine bakarak karar "
               "vermiş gibi görünüyor. Patates ile domatesin geç yanıklığını karıştırması ise daha anlaşılır bir hata, "
@@ -383,7 +390,7 @@ def build_results(doc, d):
             pct(pdoc[n]["Sağlıklı/hastalıklı doğruluğu"])] for n in names],
           [5.0, 3.6, 3.6, 4.6], font=8.5, highlight_row=2)
     e = pdoc["EfficientNet-B0"]
-    para(doc, f"Projenin en öğretici kısmı bu test oldu. PlantVillage testinde {pct(eff['Accuracy'])} doğruluğa ulaşan "
+    para(doc, f"Modelin gerçek kullanıma ne kadar hazır olduğunu asıl bu test gösteriyor. PlantVillage testinde {pct(eff['Accuracy'])} doğruluğa ulaşan "
               f"EfficientNet, internetten toplanmış gerçek ortam fotoğraflarında tam sınıfı ancak "
               f"{pct(e['Tam sınıf doğruluğu'])} oranında doğru buldu. Bu sonuç her seferinde en kalabalık sınıfı söylemekten "
               f"({pct(pdoc['Referans (çoğunluk)']['Tam sınıf doğruluğu'])}) çok daha iyi ve model sağlıklı ile hastalıklı "
