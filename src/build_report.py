@@ -200,8 +200,15 @@ def build():
     para(doc, "Makine ve Derin Öğrenme Uygulamaları – Proje Raporu  ·  Proje türü: Derin öğrenme – görüntü sınıflandırma",
          size=9.5, align="c", italic=True, after=2)
     p = para(doc, "Kod ve tüm çıktılar: ", size=9.5, align="c", after=8)
+    # tıklanabilir köprü (Word ve PDF'te çalışır)
+    rid = p.part.relate_to(REPO_URL, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+                           is_external=True)
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), rid)
     r = p.add_run(REPO_URL)
     r.font.size, r.font.color.rgb, r.underline = Pt(9.5), RGBColor(0x05, 0x63, 0xC1), True
+    link.append(r._r)
+    p._p.append(link)
 
     # ---- 2. Problem
     doc.add_heading("1. Problem Tanımı", 1)
